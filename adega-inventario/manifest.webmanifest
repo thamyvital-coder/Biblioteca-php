@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Adega Inventário",
+  "short_name": "Adega",
+  "description": "Controle de produtos, estoque e vendas da sua adega.",
+  "lang": "pt-BR",
+  "start_url": "./login.php",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f4",
+  "theme_color": "#57202c",
+  "icons": [
+    {"src":"assets/icons/adega.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
