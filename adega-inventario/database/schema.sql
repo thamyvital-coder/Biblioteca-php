@@ -1,0 +1,80 @@
+CREATE DATABASE IF NOT EXISTS adega_inventario CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE adega_inventario;
+
+CREATE TABLE users (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE categories (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL UNIQUE,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE suppliers (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(150) NOT NULL,
+ phone VARCHAR(40) NULL,
+ email VARCHAR(190) NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE products (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ category_id INT UNSIGNED NULL,
+ supplier_id INT UNSIGNED NULL,
+ name VARCHAR(180) NOT NULL,
+ sku VARCHAR(80) NULL UNIQUE,
+ cost_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+ sale_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+ stock_quantity INT NOT NULL DEFAULT 0,
+ min_stock INT NOT NULL DEFAULT 0,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ CONSTRAINT fk_products_category FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE SET NULL,
+ CONSTRAINT fk_products_supplier FOREIGN KEY(supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL,
+ INDEX idx_products_name(name),
+ INDEX idx_products_stock(stock_quantity,min_stock)
+) ENGINE=InnoDB;
+
+CREATE TABLE sales (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT UNSIGNED NOT NULL,
+ total DECIMAL(12,2) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_sales_user FOREIGN KEY(user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE sale_items (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ sale_id BIGINT UNSIGNED NOT NULL,
+ product_id INT UNSIGNED NOT NULL,
+ quantity INT NOT NULL,
+ unit_price DECIMAL(10,2) NOT NULL,
+ subtotal DECIMAL(12,2) NOT NULL,
+ CONSTRAINT fk_sale_items_sale FOREIGN KEY(sale_id) REFERENCES sales(id),
+ CONSTRAINT fk_sale_items_product FOREIGN KEY(product_id) REFERENCES products(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE stock_movements (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ product_id INT UNSIGNED NOT NULL,
+ user_id INT UNSIGNED NOT NULL,
+ type ENUM('in','out') NOT NULL,
+ quantity INT NOT NULL,
+ note VARCHAR(255) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_movements_product FOREIGN KEY(product_id) REFERENCES products(id),
+ CONSTRAINT fk_movements_user FOREIGN KEY(user_id) REFERENCES users(id),
+ INDEX idx_movements_created(created_at)
+) ENGINE=InnoDB;
+
+INSERT INTO categories(name) VALUES ('Cervejas'),('Vinhos'),('Destilados'),('Refrigerantes'),('Águas'),('Outros');
